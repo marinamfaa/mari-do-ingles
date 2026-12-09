@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "351000000000"; // Substituir pelo número real, com código do país.
+const WHATSAPP_NUMBER = "351921647535"; // Substituir pelo número real, com código do país.
 const configured=WHATSAPP_NUMBER!=="351000000000";
 const waUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Olá, Mari! Quero saber mais sobre as aulas de inglês.");
 document.querySelectorAll('[data-whatsapp]').forEach(a=>{a.href=configured?waUrl:'contato.html#contato';if(configured){a.target='_blank';a.rel='noopener noreferrer';}});
