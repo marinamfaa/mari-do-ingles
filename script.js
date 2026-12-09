@@ -1,0 +1,41 @@
+const WHATSAPP_NUMBER = "351000000000"; // Substituir pelo número real, com código do país.
+const configured=WHATSAPP_NUMBER!=="351000000000";
+const waUrl="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent("Olá, Mari! Quero saber mais sobre as aulas de inglês.");
+document.querySelectorAll('[data-whatsapp]').forEach(a=>{a.href=configured?waUrl:'contato.html#contato';if(configured){a.target='_blank';a.rel='noopener noreferrer';}});
+document.getElementById('year').textContent=new Date().getFullYear();
+const toggle=document.getElementById('menuToggle'),nav=document.getElementById('navLinks');toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰';});
+const dialog=document.getElementById('review-dialog');if(dialog){document.querySelectorAll('.review-open,.review-link').forEach(b=>b.addEventListener('click',()=>{const img=b.closest('.review-card').querySelector('img');dialog.querySelector('img').src=img.src;dialog.querySelector('img').alt=img.alt;dialog.showModal();}));dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});}
+const form=document.getElementById('ebook-form');if(form){form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity()||!document.getElementById('ebook-name').value.trim())return;document.getElementById('ebook-result').hidden=false;form.reset();document.getElementById('ebook-download').click();});}
+
+// Animações progressivas: conteúdo permanece visível sem JavaScript.
+(() => {
+  if (!('IntersectionObserver' in window) || !CSS.supports('translate','0 0') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const groups = [
+    ['header .brand img',0], ['.hero-grid > div:first-child > *',70], ['.hero-visual',0],
+    ['.about-photo',0,-14], ['.about-copy > *',55], ['.section-head > *',50],
+    ['.cards > .card',85], ['.steps > .step',85], ['.review-grid > .review-card',75],
+    ['.review-cta',0], ['.tt-panel > .kicker,.tt-panel > h2,.tt-panel > p:first-of-type',60],
+    ['.tt-grid > .tt-card',55], ['.tt-links,.tt-panel > .btn',50],
+    ['.page-intro > *',65], ['.ebook-cover',0,-14], ['.ebook-copy > .kicker,.ebook-copy > h2,.ebook-copy > p,.ebook-copy > ul,.ebook-form',55],
+    ['.course > div',85], ['#contato .final-cta > *',65], ['.faq > details',50],
+    ['.page-next,.contact-extra',0], ['.footer-grid > *',65]
+  ];
+  const items = new Set();
+  for (const [selector,step,x=0] of groups) {
+    document.querySelectorAll(selector).forEach((el,i) => {
+      if(items.has(el)) return;
+      items.add(el); el.classList.add('mari-reveal');
+      el.style.setProperty('--mari-delay', Math.min(i*step,220)+'ms');
+      if(x && innerWidth>760){el.style.setProperty('--mari-x',x+'px');el.style.setProperty('--mari-y','0px');}
+    });
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if(entry.isIntersecting){entry.target.classList.add('mari-seen');observer.unobserve(entry.target);}
+  }, {threshold:0,rootMargin:'0px 0px -12px 0px'});
+  items.forEach(el=>observer.observe(el));
+  document.documentElement.classList.add('mari-motion-ready');
+  // Teclado e navegação por âncora nunca devem encontrar conteúdo invisível.
+  document.addEventListener('focusin', e=>{const el=e.target.closest('.mari-reveal');if(el){el.classList.add('mari-seen');observer.unobserve(el);}});
+})();
+
+(()=>{const root=document.getElementById('challenge-game');if(!root)return;const questions=[["No café", "Como pedir um café educadamente?", ["Can I have a coffee, please?", "I am a coffee, please.", "Do I coffee, please?"], 0, "Can I have…? é uma forma natural de fazer pedidos."], ["Na rua", "Como perguntar onde fica a estação?", ["When is the station?", "Where is the station?", "Who is the station?"], 1, "Where significa onde."], ["No trabalho", "Como dizer que trabalha às segundas-feiras?", ["I work in Mondays.", "I work at Mondays.", "I work on Mondays."], 2, "Usamos on com dias da semana."], ["Na conversa", "Você não entendeu. Como pedir para repetir?", ["Could you say that again?", "Could you say me again?", "Could you said that again?"], 0, "Could you + verbo na forma base é uma maneira educada de pedir algo."], ["Nas compras", "O que significa “How much is it?”", ["Quanto tempo demora?", "Quanto custa?", "Quantos tem?"], 1, "How much is it? pergunta o preço."], ["Com um cliente", "Como dizer “Terminei ontem”?", ["I finish yesterday.", "I have finish yesterday.", "I finished yesterday."], 2, "Finished é o passado simples de finish."], ["Ao telefone", "Como dizer “Vou te ligar amanhã”?", ["I’ll call you tomorrow.", "I called you tomorrow.", "I will called you tomorrow."], 0, "Will + verbo na forma base expressa futuro."], ["Morando fora", "Como dizer que mora em Londres há dois anos e ainda mora lá?", ["I live in London since two years.", "I’ve lived in London for two years.", "I lived in London two years ago."], 1, "O present perfect com for indica uma duração que continua até agora."], ["Na entrevista", "Como dizer “Estou acostumado a trabalhar em equipe”?", ["I used to work in a team.", "I use to working in a team.", "I’m used to working in a team."], 2, "Be used to + verbo com -ing significa estar acostumado a algo."], ["Resolvendo problemas", "Como dizer “Se eu tivesse mais tempo, estudaria mais”?", ["If I had more time, I would study more.", "If I have more time, I would studied more.", "If I had more time, I will studied more."], 0, "Second conditional: if + passado simples, would + verbo base."]];let step=0,score=0,locked=false;function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}function button(text,fn,cls='btn'){const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;}function focus(n){n.tabIndex=-1;n.focus({preventScroll:true});}function render(){locked=false;root.replaceChildren();if(step===questions.length){const h=el('h3',score+' de '+questions.length+' • '+(score>=8?'Amazing job!':score>=5?'Well done!':'Keep going!'));root.append(h,el('p',score>=8?'Você demonstrou familiaridade com várias situações práticas. Continue evoluindo!':score>=5?'Você já tem uma boa base para praticar. Cada resposta é uma oportunidade de aprender.':'Cada pequeno passo conta. Comece pelas situações mais comuns do seu dia a dia.'),el('p','Este desafio não determina seu nível de inglês. Você não precisa de inglês perfeito. Precisa de inglês possível.'));const actions=el('div','','challenge-actions');const a=el('a','Quero conhecer as aulas ↗','btn');a.href=document.querySelector('[data-whatsapp]').href;actions.append(a,button('Tentar novamente',start,'btn blue'));root.append(actions);focus(h);return;}const [topic,prompt,opts,key,explanation]=questions[step];root.append(el('p',`Pergunta ${step+1} de ${questions.length} • ${topic}`));const bar=el('div','','challenge-progress');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Progresso');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',questions.length);bar.setAttribute('aria-valuenow',step+1);const fill=el('span');fill.style.width=(step+1)/questions.length*100+'%';bar.append(fill);const h=el('h3',prompt);root.append(bar,h);const options=el('div','','challenge-options');const feedback=el('div');feedback.setAttribute('role','status');opts.forEach((opt,i)=>options.append(button(opt,()=>{if(locked)return;locked=true;if(i===key)score++;[...options.children].forEach((b,j)=>{b.disabled=true;if(j===key){b.classList.add('right');b.textContent+=' ✓';}else if(j===i){b.classList.add('wrong');b.textContent+=' ✗';}});feedback.className='challenge-feedback';feedback.textContent=(i===key?'Well done! ':'Almost! ')+explanation;const next=button(step===questions.length-1?'Ver resultado':'Próxima pergunta →',()=>{step++;render();});root.append(next);next.focus({preventScroll:true});},'challenge-option')));root.append(options,feedback);focus(h);}function start(){step=0;score=0;render();}document.getElementById('challenge-start').addEventListener('click',start);})();

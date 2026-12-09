@@ -1,0 +1,1 @@
+Extraia todos os arquivos do ZIP na mesma pasta e abra index.html no navegador. Para publicar, envie a pasta inteira ao serviço de hospedagem. O número do WhatsApp ainda é provisório: altere WHATSAPP_NUMBER em script.js. Até lá, os botões direcionam à página de contato. O formulário do e-book não envia nem guarda dados; o PDF é público e o download é liberado pela interface.
